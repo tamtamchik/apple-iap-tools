@@ -1,72 +1,45 @@
 {
-  "name": "@tamtamchik/apple-iap-tools",
-  "version": "1.4.0-pre.6",
-  "description": "Apple IAP tools for Node.js. Verify receipts and handle Apple Server Notifications.",
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
-  "files": [
-    "dist"
+  "name": "app-store-server-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*"
   ],
-  "author": "Yuri Tkachenko <yuri.tam.tkachenko@gmail.com>",
-  "license": "MIT",
-  "homepage": "https://github.com/tamtamchik/apple-iap-tools#readme",
-  "bugs": {
-    "url": "https://github.com/tamtamchik/apple-iap-tools/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/tamtamchik/apple-iap-tools.git"
-  },
-  "directories": {
-    "doc": "docs"
-  },
-  "keywords": [
-    "Apple Server Notifications",
-    "Apple verifyReceipt",
-    "Apple IAP"
-  ],
-  "devDependencies": {
-    "@stylistic/eslint-plugin": "^2.13.0",
-    "@types/node": "^25.9.3",
-    "@typescript-eslint/eslint-plugin": "^8.61.0",
-    "@typescript-eslint/parser": "^8.61.0",
-    "@vitest/coverage-v8": "^4.1.8",
-    "eslint": "^10.4.1",
-    "eslint-plugin-simple-import-sort": "^13.0.0",
-    "tsdown": "^0.22.2",
-    "typedoc": "^0.28.19",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.8"
-  },
-  "dependencies": {
-    "@peculiar/x509": "^2.0.0",
-    "jose": "^6.2.3",
-    "reflect-metadata": "^0.2.2"
+  "engines": {
+    "node": "^22.18.0 || >=24.0.0"
   },
   "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      }
+    "./*": {
+      "typedoc": "./packages/*/src/index.ts"
     }
   },
-  "engines": {
-    "node": ">=22.10.0"
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^25.9.3",
+    "@vitest/coverage-v8": "^4.1.12",
+    "tsdown": "^0.22.2",
+    "typedoc": "^0.28.20",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "typedoc": {
+      "minimatch@10": "^11.0.19"
+    }
   },
   "scripts": {
-    "build": "tsdown",
-    "dev": "npm run build -- --watch src",
-    "lint": "eslint src test --fix",
+    "build:types": "npm run build --workspace packages/types",
+    "build": "npm run build:types && npm run build --workspace packages/tools",
+    "dev": "npm run build:types && npm run build --workspace packages/tools -- --watch",
+    "lint": "biome check --error-on-warnings",
+    "format": "biome check --write",
+    "pretest": "npm run build:types",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage \"--coverage.include=src/**\"",
-    "docs": "typedoc",
-    "docs:serve": "npx http-server docs",
-    "prepublishOnly": "npm run build && npm run docs"
-  }
+    "test:coverage": "npm test -- --coverage",
+    "test:packages": "node scripts/check-packages.mjs",
+    "check:apple": "node scripts/check-apple.mjs",
+    "typecheck": "tsc --noEmit",
+    "docs": "npm run build && typedoc",
+    "docs:serve": "npx http-server docs"
+  },
+  "type": "module"
 }

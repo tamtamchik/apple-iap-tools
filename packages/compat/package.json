@@ -1,0 +1,46 @@
+{
+  "name": "@tamtamchik/apple-iap-tools",
+  "version": "2.0.0-beta.0",
+  "description": "Compatibility exports for @tamtamchik/app-store-server-tools.",
+  "license": "MIT",
+  "author": "Yuri Tkachenko <yuri.tam.tkachenko@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tamtamchik/app-store-server-tools.git",
+    "directory": "packages/compat"
+  },
+  "homepage": "https://github.com/tamtamchik/app-store-server-tools#readme",
+  "bugs": {
+    "url": "https://github.com/tamtamchik/app-store-server-tools/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./index.js",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      }
+    }
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "index.d.mts"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@tamtamchik/app-store-server-tools": "2.0.0-beta.0"
+  }
+}

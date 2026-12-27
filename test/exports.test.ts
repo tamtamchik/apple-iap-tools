@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import * as pkg from '../src/index'
+import * as pkg from '../packages/tools/src/index'
 
 describe('package exports', () => {
   it('exposes the v2 notifications API', () => {
@@ -19,7 +19,9 @@ describe('package exports', () => {
 
     expect(pkg.ServerNotificationsV2.Transaction.offerType.WIN_BACK).toBe(4)
     expect(pkg.ServerNotificationsV2.Transaction.offerDiscountType.ONE_TIME).toBe('ONE_TIME')
-    expect(pkg.ServerNotificationsV2.Transaction.revocationType.REFUND_PRORATED).toBe('REFUND_PRORATED')
+    expect(pkg.ServerNotificationsV2.Transaction.revocationType.REFUND_PRORATED).toBe(
+      'REFUND_PRORATED',
+    )
     expect(pkg.ServerNotificationsV2.Transaction.billingPlanType.MONTHLY).toBe('MONTHLY')
     expect(pkg.ServerNotificationsV2.Transaction.productType.CONSUMABLE).toBe('Consumable')
     expect(pkg.ServerNotificationsV2.Transaction.inAppOwnershipType.PURCHASED).toBe('PURCHASED')

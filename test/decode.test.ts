@@ -1,15 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { CertificateVerificationError } from '../packages/tools/src/jws'
 import {
   decode,
   isAppDataNotification,
   isDataNotification,
   isExternalPurchaseTokenNotification,
   isSummaryNotification,
-} from '../src/appstoreservernotifications/v2/decode'
-import { CertificateVerificationError } from '../src/jws/errors'
-
-import { createTestCertChain, TestCertChain } from './certChain'
+  isUnclaimInfoNotification,
+} from '../packages/tools/src/notifications/decode'
+import { createTestCertChain, type TestCertChain } from './certChain'
 
 const base = {
   version: '2.0',
@@ -22,6 +22,38 @@ describe('decode', () => {
 
   beforeAll(async () => {
     chain = await createTestCertChain()
+  })
+
+  it('preserves a verified notification with an unknown payload type', async () => {
+    const body = { ...base, notificationType: 'FUTURE_EVENT', futureInfo: { id: '1' } }
+    const signedPayload = await chain.sign(body)
+    const result = await decode({ signedPayload }, chain.rootFingerprint)
+
+    expect(result).toEqual({ body })
+    expect(isDataNotification(result)).toBe(false)
+    expect(isAppDataNotification(result)).toBe(false)
+    expect(isSummaryNotification(result)).toBe(false)
+    expect(isExternalPurchaseTokenNotification(result)).toBe(false)
+    expect(isUnclaimInfoNotification(result)).toBe(false)
+  })
+
+  it('decodes a seat release without a purchase transaction', async () => {
+    const unclaimInfo = {
+      originalTransactionId: 'original-1',
+      environment: 'Sandbox',
+      bundleId: 'com.example',
+      unclaimSeatIds: ['claim-1', 'claim-2'],
+    }
+    const signedPayload = await chain.sign({
+      ...base,
+      notificationType: 'UNCLAIM_SEATS',
+      unclaimInfo,
+    })
+    const result = await decode({ signedPayload }, chain.rootFingerprint)
+    expect(isUnclaimInfoNotification(result)).toBe(true)
+    if (isUnclaimInfoNotification(result)) expect(result.body.unclaimInfo).toEqual(unclaimInfo)
+    expect(isDataNotification(result)).toBe(false)
+    expect(result).not.toHaveProperty('transactionPayload')
   })
 
   it('decodes a data notification with transaction and renewal info', async () => {
@@ -45,7 +77,7 @@ describe('decode', () => {
     expect(isSummaryNotification(result)).toBe(false)
     if (isDataNotification(result)) {
       expect(result.body.notificationType).toBe('DID_RENEW')
-      expect(result.transactionPayload.transactionId).toBe('t-1')
+      expect(result.transactionPayload?.transactionId).toBe('t-1')
       expect(result.pendingRenewalInfoPayload?.autoRenewStatus).toBe(1)
     }
   })
@@ -173,6 +205,8 @@ describe('decode', () => {
     const otherChain = await createTestCertChain()
     const signedPayload = await otherChain.sign({ ...base, notificationType: 'TEST' })
 
-    await expect(decode({ signedPayload }, chain.rootFingerprint)).rejects.toThrow(CertificateVerificationError)
+    await expect(decode({ signedPayload }, chain.rootFingerprint)).rejects.toThrow(
+      CertificateVerificationError,
+    )
   })
 })

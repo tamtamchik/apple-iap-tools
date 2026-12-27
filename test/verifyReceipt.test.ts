@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { VerifyReceiptRequestBody } from '../src/deprecated/verify/requestbody'
-import { verifyReceipt, VerifyReceiptFetchError } from '../src/deprecated/verify/verifyReceipt'
+import type { VerifyReceiptRequestBody } from '../packages/tools/src/deprecated/verify/requestbody'
+import {
+  VerifyReceiptFetchError,
+  verifyReceipt,
+} from '../packages/tools/src/deprecated/verify/verifyReceipt'
 
 const payload: VerifyReceiptRequestBody = { 'receipt-data': 'receipt', password: 'secret' }
 
-function jsonResponse (body: unknown, status = 200): Response {
+function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status })
 }
 
