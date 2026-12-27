@@ -18,8 +18,8 @@ export type unclaimSeatIds = string[]
  */
 export interface unclaimInfo {
   appAppleId?: appAppleId
-  bundleId: bundleId
-  environment: environment
-  originalTransactionId: originalTransactionId
-  unclaimSeatIds: unclaimSeatIds
+  bundleId?: bundleId
+  environment?: environment
+  originalTransactionId?: originalTransactionId
+  unclaimSeatIds?: unclaimSeatIds
 }

@@ -13,7 +13,7 @@ expectType<string>(v1.notification_type)
 
 declare const result: SNS.DecodeResult
 if (SNS.isUnclaimInfoNotification(result)) {
-  expectType<string[]>(result.body.unclaimInfo.unclaimSeatIds)
+  expectType<string[] | undefined>(result.body.unclaimInfo.unclaimSeatIds)
 }
 expectType<Body.jwsTransactionDecodedPayload>({
   bundleProductId: 'bundle',
