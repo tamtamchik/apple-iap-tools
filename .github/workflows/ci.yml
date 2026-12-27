@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting, imports and lint rules with Biome
+        run: npm run lint
+
+      - name: Build ESM and CommonJS packages
+        run: npm run build
+
+      - name: Check TypeScript
+        run: npm run typecheck
+
+      - name: Run tests with 100% coverage
+        run: npm run coverage
+
+      - name: Verify package archives and type declarations
+        run: npm run test:packages

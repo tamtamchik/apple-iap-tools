@@ -1,12 +1,11 @@
 import 'reflect-metadata'
 
 import { X509Certificate } from 'node:crypto'
-import { webcrypto } from 'node:crypto'
 
 import * as x509 from '@peculiar/x509'
 import * as jose from 'jose'
 
-x509.cryptoProvider.set(webcrypto as Crypto)
+x509.cryptoProvider.set(globalThis.crypto)
 
 const ALG = { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256' }
 
@@ -44,15 +43,17 @@ export interface TestCertChain {
   /**
    * Signs a payload as a compact JWS with an x5c header of [leaf, intermediate, root].
    */
-  sign (payload: object): Promise<string>
+  sign(payload: object): Promise<string>
 }
 
-export async function createTestCertChain (options: TestCertChainOptions = {}): Promise<TestCertChain> {
+export async function createTestCertChain(
+  options: TestCertChainOptions = {},
+): Promise<TestCertChain> {
   const dayMs = 24 * 60 * 60 * 1000
   const notBefore = new Date(Date.now() - (options.expired ? 2 * dayMs : dayMs))
   const notAfter = new Date(Date.now() + (options.expired ? -dayMs : dayMs))
 
-  const rootKeys = await webcrypto.subtle.generateKey(ALG, true, ['sign', 'verify'])
+  const rootKeys = await globalThis.crypto.subtle.generateKey(ALG, true, ['sign', 'verify'])
   const rootCert = await x509.X509CertificateGenerator.createSelfSigned({
     serialNumber: '01',
     name: 'CN=Test Root CA',
@@ -63,10 +64,14 @@ export async function createTestCertChain (options: TestCertChainOptions = {}): 
     extensions: [new x509.BasicConstraintsExtension(true, undefined, true)],
   })
 
-  const intermediateKeys = await webcrypto.subtle.generateKey(ALG, true, ['sign', 'verify'])
+  const intermediateKeys = await globalThis.crypto.subtle.generateKey(ALG, true, ['sign', 'verify'])
   const intermediateExtensions = [
-    ...(options.intermediateNotCa ? [] : [new x509.BasicConstraintsExtension(true, undefined, true)]),
-    ...(options.withoutIntermediateMarker ? [] : [new x509.Extension(APPLE_INTERMEDIATE_OID, false, DER_NULL)]),
+    ...(options.intermediateNotCa
+      ? []
+      : [new x509.BasicConstraintsExtension(true, undefined, true)]),
+    ...(options.withoutIntermediateMarker
+      ? []
+      : [new x509.Extension(APPLE_INTERMEDIATE_OID, false, DER_NULL)]),
   ]
   const intermediateCert = await x509.X509CertificateGenerator.create({
     serialNumber: '02',
@@ -80,7 +85,7 @@ export async function createTestCertChain (options: TestCertChainOptions = {}): 
     extensions: intermediateExtensions,
   })
 
-  const leafKeys = await webcrypto.subtle.generateKey(ALG, true, ['sign', 'verify'])
+  const leafKeys = await globalThis.crypto.subtle.generateKey(ALG, true, ['sign', 'verify'])
   const leafCert = await x509.X509CertificateGenerator.create({
     serialNumber: '03',
     subject: 'CN=Test Leaf',
@@ -90,7 +95,9 @@ export async function createTestCertChain (options: TestCertChainOptions = {}): 
     signingAlgorithm: ALG,
     publicKey: leafKeys.publicKey,
     signingKey: intermediateKeys.privateKey,
-    extensions: options.withoutLeafMarker ? [] : [new x509.Extension(APPLE_LEAF_OID, false, DER_NULL)],
+    extensions: options.withoutLeafMarker
+      ? []
+      : [new x509.Extension(APPLE_LEAF_OID, false, DER_NULL)],
   })
 
   const rootFingerprint = new X509Certificate(rootCert.toString('pem')).fingerprint256
@@ -111,7 +118,11 @@ export async function createTestCertChain (options: TestCertChainOptions = {}): 
 /**
  * Signs a payload with an arbitrary x5c header, allowing mismatched chains.
  */
-export async function signWithChain (payload: object, x5c: string[], key: CryptoKey): Promise<string> {
+export async function signWithChain(
+  payload: object,
+  x5c: string[],
+  key: CryptoKey,
+): Promise<string> {
   return new jose.CompactSign(new TextEncoder().encode(JSON.stringify(payload)))
     .setProtectedHeader({ alg: 'ES256', x5c })
     .sign(key)

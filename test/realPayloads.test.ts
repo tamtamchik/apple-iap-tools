@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { verifySignedPayload } from '../src/jws/verifySignedPayload'
+import { verifySignedPayload } from '../packages/core/src/jws/verifySignedPayload'
 
 /**
  * Regression check against genuine Apple-signed payloads, verified through the

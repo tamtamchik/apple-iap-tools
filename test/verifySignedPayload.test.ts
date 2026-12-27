@@ -1,10 +1,11 @@
+import { X509Certificate } from 'node:crypto'
+
 import * as jose from 'jose'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { CertificateVerificationError } from '../src/jws/errors'
-import { verifySignedPayload } from '../src/jws/verifySignedPayload'
-
-import { createTestCertChain, signWithChain, TestCertChain } from './certChain'
+import { CertificateVerificationError } from '../packages/core/src/jws/errors'
+import { verifySignedPayload } from '../packages/core/src/jws/verifySignedPayload'
+import { createTestCertChain, signWithChain, type TestCertChain } from './certChain'
 
 describe('verifySignedPayload', () => {
   let chain: TestCertChain
@@ -41,9 +42,30 @@ describe('verifySignedPayload', () => {
 
   it('rejects a payload when the root fingerprint does not match', async () => {
     const jws = await chain.sign({ hello: 'world' })
-    const wrongRoot = 'AA:'.repeat(31) + 'AA'
+    const wrongRoot = `${'AA:'.repeat(31)}AA`
 
     await expect(verifySignedPayload(jws, wrongRoot)).rejects.toThrow(CertificateVerificationError)
+  })
+
+  it('rejects an incomplete root fingerprint', async () => {
+    const jws = await chain.sign({ hello: 'world' })
+    const incomplete = chain.rootFingerprint.slice(0, -3)
+    await expect(verifySignedPayload(jws, incomplete)).rejects.toThrow(
+      'Root certificate does not match',
+    )
+  })
+
+  it('preserves a non-Error cause from certificate verification', async ({ onTestFinished }) => {
+    const token = await chain.sign({ hello: 'world' })
+    const cause = 'verifier unavailable'
+    const verify = vi.spyOn(X509Certificate.prototype, 'verify').mockImplementationOnce(() => {
+      throw cause
+    })
+    onTestFinished(() => verify.mockRestore())
+
+    const result = verifySignedPayload(token, chain.rootFingerprint)
+    await expect(result).rejects.toBeInstanceOf(CertificateVerificationError)
+    await expect(result).rejects.toMatchObject({ message: 'JWS verification failed', cause })
   })
 
   it('rejects a payload without an x5c certificate chain', async () => {
@@ -52,7 +74,9 @@ describe('verifySignedPayload', () => {
       .setProtectedHeader({ alg: 'ES256' })
       .sign(key.privateKey)
 
-    await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow('No certificates provided')
+    await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow(
+      'No certificates provided',
+    )
   })
 
   it('rejects a tampered payload', async () => {
@@ -61,21 +85,27 @@ describe('verifySignedPayload', () => {
     const [header, , signature] = jws.split('.')
     const forged = Buffer.from(JSON.stringify({ amount: 1000000 })).toString('base64url')
 
-    await expect(verifySignedPayload(`${header}.${forged}.${signature}`, chain.rootFingerprint)).rejects.toThrow(CertificateVerificationError)
+    await expect(
+      verifySignedPayload(`${header}.${forged}.${signature}`, chain.rootFingerprint),
+    ).rejects.toThrow(CertificateVerificationError)
   })
 
   it('rejects a payload signed by a key outside the certificate chain', async () => {
     const otherChain = await createTestCertChain()
     const jws = await otherChain.sign({ hello: 'world' })
 
-    await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow(CertificateVerificationError)
+    await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow(
+      CertificateVerificationError,
+    )
   })
 
   it('rejects a payload with an expired certificate chain', async () => {
     const expiredChain = await createTestCertChain({ expired: true })
     const jws = await expiredChain.sign({ hello: 'world' })
 
-    await expect(verifySignedPayload(jws, expiredChain.rootFingerprint)).rejects.toThrow('Certificate dates are invalid')
+    await expect(verifySignedPayload(jws, expiredChain.rootFingerprint)).rejects.toThrow(
+      'Certificate dates are invalid',
+    )
   })
 
   describe('validity window boundaries (RFC 5280: inclusive)', () => {
@@ -85,49 +115,67 @@ describe('verifySignedPayload', () => {
 
     it('accepts a certificate at the exact notAfter instant and rejects one second later', async () => {
       const jws = await chain.sign({ hello: 'world' })
-      const { validToDate } = new (await import('node:crypto')).X509Certificate(Buffer.from(chain.x5c[0], 'base64'))
+      const { validToDate } = new X509Certificate(Buffer.from(chain.x5c[0], 'base64'))
 
       vi.useFakeTimers()
 
       vi.setSystemTime(validToDate)
-      await expect(verifySignedPayload(jws, chain.rootFingerprint)).resolves.toEqual({ hello: 'world' })
+      await expect(verifySignedPayload(jws, chain.rootFingerprint)).resolves.toEqual({
+        hello: 'world',
+      })
 
       vi.setSystemTime(new Date(validToDate.getTime() + 1000))
-      await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow('Certificate dates are invalid')
+      await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow(
+        'Certificate dates are invalid',
+      )
     })
   })
 
   it('rejects a payload whose chain does not lead to the presented root', async () => {
     const otherChain = await createTestCertChain()
-    const jws = await signWithChain({ hello: 'world' }, [chain.x5c[0], chain.x5c[1], otherChain.x5c[2]], chain.leafKey)
+    const jws = await signWithChain(
+      { hello: 'world' },
+      [chain.x5c[0], chain.x5c[1], otherChain.x5c[2]],
+      chain.leafKey,
+    )
 
-    await expect(verifySignedPayload(jws, otherChain.rootFingerprint)).rejects.toThrow(CertificateVerificationError)
+    await expect(verifySignedPayload(jws, otherChain.rootFingerprint)).rejects.toThrow(
+      CertificateVerificationError,
+    )
   })
 
   it('rejects a chain that is not exactly three certificates long', async () => {
     const jws = await signWithChain({ hello: 'world' }, [chain.x5c[0], chain.x5c[2]], chain.leafKey)
 
-    await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow('exactly three certificates')
+    await expect(verifySignedPayload(jws, chain.rootFingerprint)).rejects.toThrow(
+      'exactly three certificates',
+    )
   })
 
   it('rejects a leaf certificate without the App Store signing marker extension', async () => {
     const noMarker = await createTestCertChain({ withoutLeafMarker: true })
     const jws = await noMarker.sign({ hello: 'world' })
 
-    await expect(verifySignedPayload(jws, noMarker.rootFingerprint)).rejects.toThrow('App Store signing marker')
+    await expect(verifySignedPayload(jws, noMarker.rootFingerprint)).rejects.toThrow(
+      'App Store signing marker',
+    )
   })
 
   it('rejects an intermediate certificate without the Apple CA marker extension', async () => {
     const noMarker = await createTestCertChain({ withoutIntermediateMarker: true })
     const jws = await noMarker.sign({ hello: 'world' })
 
-    await expect(verifySignedPayload(jws, noMarker.rootFingerprint)).rejects.toThrow('Apple CA marker')
+    await expect(verifySignedPayload(jws, noMarker.rootFingerprint)).rejects.toThrow(
+      'Apple CA marker',
+    )
   })
 
   it('rejects an intermediate certificate that is not a certificate authority', async () => {
     const notCa = await createTestCertChain({ intermediateNotCa: true })
     const jws = await notCa.sign({ hello: 'world' })
 
-    await expect(verifySignedPayload(jws, notCa.rootFingerprint)).rejects.toThrow(CertificateVerificationError)
+    await expect(verifySignedPayload(jws, notCa.rootFingerprint)).rejects.toThrow(
+      CertificateVerificationError,
+    )
   })
 })

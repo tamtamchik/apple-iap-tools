@@ -1,6 +1,7 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
+  cwd: process.cwd(),
   entry: ['src/index.ts'],
   format: ['cjs', 'esm'],
   dts: true,

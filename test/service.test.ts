@@ -2,17 +2,18 @@ import { generateKeyPairSync } from 'node:crypto'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { InvalidAuthorizationError, ServerAPIError } from '../src/appstoreserverapi/errors'
-import { Service, ServiceEnvironment } from '../src/appstoreserverapi/Service'
+import { InvalidAuthorizationError, ServerAPIError } from '@tamtamchik/app-store-server-core'
+
+import { Service, ServiceEnvironment } from '../packages/api/src'
 
 const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
 const privateKeyPem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()
 
-function makeService (environment?: ServiceEnvironment): Service {
+function makeService(environment?: ServiceEnvironment): Service {
   return new Service(privateKeyPem, 'key-id', 'issuer-id', 'com.example.app', environment)
 }
 
-function jsonResponse (body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers })
 }
 
@@ -53,17 +54,25 @@ describe('Service', () => {
 
     await makeService().getTransactionHistory('123', {
       productId: ['p-1', 'p-2'],
+      revision: undefined,
       sort: 'DESCENDING',
       revoked: false,
     })
 
     const [url] = fetchMock.mock.calls[0]
-    expect(url).toBe('https://api.storekit-sandbox.apple.com/inApps/v2/history/123?productId=p-1&productId=p-2&sort=DESCENDING&revoked=false')
+    expect(url).toBe(
+      'https://api.storekit-sandbox.apple.com/inApps/v2/history/123?productId=p-1&productId=p-2&sort=DESCENDING&revoked=false',
+    )
+  })
+
+  it.each(['', '.', '..'])('rejects transaction ID "%s" before sending a request', async id => {
+    await expect(makeService().getTransactionInfo(id)).rejects.toThrow(TypeError)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('calls the expected endpoint paths', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({})))
-    const service = makeService()
+    const service = makeService(ServiceEnvironment.Production)
 
     await service.getTransactionInfo('t-1')
     await service.getAllSubscriptionStatuses('t-1', [1, 4])
@@ -72,7 +81,9 @@ describe('Service', () => {
     await service.requestTestNotification()
     await service.getTestNotificationStatus('token-1')
 
-    const urls = fetchMock.mock.calls.map(([url]) => (url as string).replace('https://api.storekit-sandbox.apple.com/', ''))
+    const urls = fetchMock.mock.calls.map(([url]) =>
+      (url as string).replace('https://api.storekit.apple.com/', ''),
+    )
     expect(urls).toEqual([
       'inApps/v1/transactions/t-1',
       'inApps/v1/subscriptions/t-1?status=1&status=4',
@@ -96,9 +107,25 @@ describe('Service', () => {
   })
 
   it('throws a generic error on an unexpected response status', async () => {
-    fetchMock.mockResolvedValue(new Response(null, { status: 503, statusText: 'Service Unavailable' }))
+    fetchMock.mockResolvedValue(
+      new Response(null, { status: 503, statusText: 'Service Unavailable' }),
+    )
 
-    await expect(makeService().getTransactionInfo('t-1')).rejects.toThrow('Unexpected response from App Store: Service Unavailable (503)')
+    await expect(makeService().getTransactionInfo('t-1')).rejects.toThrow(
+      'Unexpected response from App Store: Service Unavailable (503)',
+    )
+  })
+
+  it('rejects a JSON error with an invalid Apple error code', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ errorCode: 'invalid', errorMessage: 'Try again.' }), {
+        status: 502,
+        statusText: 'Bad Gateway',
+      }),
+    )
+    await expect(makeService().getTransactionInfo('t-1')).rejects.toThrow(
+      'Unexpected response from App Store: Bad Gateway (502)',
+    )
   })
 
   it('surfaces a malformed private key at call time instead of an unhandled rejection', async () => {
@@ -118,37 +145,54 @@ describe('Service', () => {
   })
 
   it('throws ServerAPIError with the Apple error code on 404', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ errorCode: 4040010, errorMessage: 'Transaction id not found.' }, 404))
+    fetchMock.mockResolvedValue(
+      jsonResponse({ errorCode: 4040010, errorMessage: 'Transaction id not found.' }, 404),
+    )
 
-    const error = await makeService().getTransactionInfo('t-1').catch((e: unknown) => e)
+    const error = await makeService()
+      .getTransactionInfo('t-1')
+      .catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(ServerAPIError)
     expect((error as ServerAPIError).errorCode).toBe(4040010)
   })
 
   it('throws a generic error instead of a parse failure when the error body is not JSON', async () => {
-    fetchMock.mockResolvedValue(new Response('<html>Service Unavailable</html>', { status: 500, statusText: 'Internal Server Error' }))
+    fetchMock.mockResolvedValue(
+      new Response('<html>Service Unavailable</html>', {
+        status: 500,
+        statusText: 'Internal Server Error',
+      }),
+    )
 
-    await expect(makeService().getTransactionInfo('t-1')).rejects.toThrow('Unexpected response from App Store: Internal Server Error (500)')
+    await expect(makeService().getTransactionInfo('t-1')).rejects.toThrow(
+      'Unexpected response from App Store: Internal Server Error (500)',
+    )
   })
 
   it('maps Apple error bodies on unlisted statuses to ServerAPIError', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ errorCode: 4030000, errorMessage: 'Forbidden.' }, 403))
+    fetchMock.mockResolvedValue(
+      jsonResponse({ errorCode: 4030000, errorMessage: 'Forbidden.' }, 403),
+    )
 
-    const error = await makeService().getTransactionInfo('t-1').catch((e: unknown) => e)
+    const error = await makeService()
+      .getTransactionInfo('t-1')
+      .catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(ServerAPIError)
     expect((error as ServerAPIError).errorCode).toBe(4030000)
   })
 
   it('exposes rate limit information on 429', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(
-      { errorCode: 4290000, errorMessage: 'Rate limit exceeded.' },
-      429,
-      { 'Retry-After': '60' },
-    ))
+    fetchMock.mockResolvedValue(
+      jsonResponse({ errorCode: 4290000, errorMessage: 'Rate limit exceeded.' }, 429, {
+        'Retry-After': '60',
+      }),
+    )
 
-    const error = await makeService().getTransactionInfo('t-1').catch((e: unknown) => e)
+    const error = await makeService()
+      .getTransactionInfo('t-1')
+      .catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(ServerAPIError)
     expect((error as ServerAPIError).isRateLimitExceeded).toBe(true)

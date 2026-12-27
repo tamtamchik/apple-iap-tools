@@ -1,0 +1,56 @@
+{
+  "name": "@tamtamchik/app-store-server-tools",
+  "version": "2.0.0-beta.0",
+  "description": "Use App Store Server API, Notifications V2 and Retention Messaging from Node.js.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "author": "Yuri Tkachenko <yuri.tam.tkachenko@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/tamtamchik/app-store-server-tools#readme",
+  "bugs": {
+    "url": "https://github.com/tamtamchik/app-store-server-tools/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tamtamchik/app-store-server-tools.git",
+    "directory": "packages/tools"
+  },
+  "keywords": [
+    "App Store Server API",
+    "App Store Server Notifications",
+    "StoreKit"
+  ],
+  "dependencies": {
+    "@tamtamchik/app-store-server-core": "1.0.0",
+    "@tamtamchik/app-store-server-api": "1.0.0",
+    "@tamtamchik/app-store-server-notifications": "1.0.0",
+    "@tamtamchik/app-store-retention-messaging": "1.0.0",
+    "@tamtamchik/app-store-server-types": "1.0.0"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=22.10.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown --config ../../tsdown.config.ts",
+    "prepack": "npm run build"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@tamtamchik/app-store-server-types",
+  "version": "1.0.0",
+  "description": "TypeScript types and enums for the App Store Server API, Notifications V2 and Retention Messaging.",
+  "license": "MIT",
+  "author": "Yuri Tkachenko <yuri.tam.tkachenko@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tamtamchik/app-store-server-tools.git",
+    "directory": "packages/types"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown --config ../../tsdown.config.ts",
+    "prepack": "npm run build"
+  },
+  "homepage": "https://github.com/tamtamchik/app-store-server-tools#readme",
+  "bugs": {
+    "url": "https://github.com/tamtamchik/app-store-server-tools/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
