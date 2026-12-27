@@ -40,6 +40,6 @@ Publish only the selected workspace. Use a prerelease tag such as `beta` for pre
 | 2 | `packages/tools` | Types |
 | 3 | `packages/compat` | Tools |
 
-Keep the previous `latest` tag on `@tamtamchik/apple-iap-tools` until the compatibility package passes the migration checks. The version 2 client requires Node.js 22.10 or later. A published version does not change packages that users already installed.
+Keep the previous `latest` tag on `@tamtamchik/apple-iap-tools` until the compatibility package passes the migration checks. The version 2 client requires Node.js 22.12 or later. A published version does not change packages that users already installed.
 
 Test the released packages in an empty project before you promote any release. Check both module formats and the TypeScript declarations. Verify a sandbox TEST notification before you change production settings.

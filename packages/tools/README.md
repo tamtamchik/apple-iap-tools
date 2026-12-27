@@ -1,6 +1,6 @@
 # App Store Server Tools
 
-Use one import for the Server API, Notifications V2, Retention Messaging and shared types. The package also exports the legacy receipt helpers. Requires Node.js 22.10 or later.
+Use one import for the Server API, Notifications V2, Retention Messaging and shared types. The package also exports the legacy receipt helpers. Requires Node.js 22.12 or later.
 
 ```ts
 import { ServerAPI, ServerNotificationsV2, RetentionMessaging } from '@tamtamchik/app-store-server-tools'

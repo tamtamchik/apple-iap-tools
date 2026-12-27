@@ -1,6 +1,6 @@
 # Apple IAP Tools
 
-This compatibility package re-exports @tamtamchik/app-store-server-tools. Existing applications can keep the old import path. Use the new package name for new integrations. Requires Node.js 22.10 or later.
+This compatibility package re-exports @tamtamchik/app-store-server-tools. Existing applications can keep the old import path. Use the new package name for new integrations. Requires Node.js 22.12 or later.
 
 ```ts
 import { ServerNotificationsV2 } from '@tamtamchik/apple-iap-tools'

@@ -4,7 +4,7 @@ Use this TypeScript workspace to verify App Store Server Notifications V2, call 
 
 ## Packages
 
-All packages use the `@tamtamchik` scope. The clients require Node.js 22.10 or later. Each package supports ES modules and CommonJS.
+All packages use the `@tamtamchik` scope. The clients require Node.js 22.12 or later. Each package supports ES modules and CommonJS.
 
 | Package | Use |
 | --- | --- |
@@ -13,6 +13,14 @@ All packages use the `@tamtamchik` scope. The clients require Node.js 22.10 or l
 | [apple-iap-tools](packages/compat/README.md) | Keep the old import path. This package re-exports `app-store-server-tools`. |
 
 These are local workspace packages. A checkout does not change packages that npm already distributes.
+
+## Install
+
+```sh
+npm install @tamtamchik/app-store-server-tools
+```
+
+For types only, install `@tamtamchik/app-store-server-types`.
 
 ## Run the workspace
 
@@ -109,7 +117,25 @@ async function handlePurchase(body: SNS.Body.responseBodyV2) {
 }
 ```
 
-The example handles production purchase events only. Use the guard for each payload you process.
+Return the HTTP status that tells Apple whether to send the notification again. Apple retries after any status other than 2xx.
+
+```ts
+import { CertificateVerificationError } from '@tamtamchik/app-store-server-tools'
+
+app.post('/apple/notifications', async (req, res) => {
+  try {
+    await handlePurchase(req.body)
+    res.sendStatus(200)
+  } catch (error) {
+    // 401: the signature or certificate chain is not valid. 500: your handler failed.
+    res.sendStatus(error instanceof CertificateVerificationError ? 401 : 500)
+  }
+})
+```
+
+All fields of the decoded transaction and renewal payloads are optional. Check each field before you use it.
+
+The first example handles production purchase events only. Use the guard for each payload you process.
 
 | Guard | Available data |
 | --- | --- |
@@ -139,7 +165,7 @@ If `page.hasMore` is true, pass `page.revision` with the same filters to get the
 
 Order lookup requires production. The client rejects this call in the sandbox before it sends a request.
 
-An HTTP 401 response raises `InvalidAuthorizationError`. A structured Apple error raises `ServerAPIError`. Inspect `errorCode`, `isRetryable`, `isRateLimitExceeded` and `retryAfter`. An unrecognized response raises `Error`.
+An HTTP 401 response raises `InvalidAuthorizationError`. A structured Apple error raises `ServerAPIError`. Inspect `errorCode`, `isRetryable`, `isRateLimitExceeded` and `retryAfter`. `retryAfter` is a UNIX time in milliseconds, not a delay. An unrecognized response raises `Error`.
 
 ## Retention Messaging
 

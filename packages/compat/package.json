@@ -38,7 +38,7 @@
     "index.d.mts"
   ],
   "engines": {
-    "node": ">=22.10.0"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "@tamtamchik/app-store-server-tools": "2.0.0-beta.0"
