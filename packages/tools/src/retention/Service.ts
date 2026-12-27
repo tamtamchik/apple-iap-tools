@@ -188,6 +188,7 @@ export class Service extends AppleClient {
     body: Uint8Array,
     imageSize?: RetentionMessaging.imageSize,
   ): Promise<void> {
+    if (!ArrayBuffer.isView(body)) throw new TypeError('Expected a Uint8Array with the PNG bytes.')
     return this.request<void>(
       'PUT',
       `inApps/v1/messaging/image/${pathSegment(imageIdentifier)}${buildQuery({ imageSize })}`,

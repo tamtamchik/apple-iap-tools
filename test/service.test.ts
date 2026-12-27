@@ -182,10 +182,29 @@ describe('Service', () => {
     expect((error as ServerAPIError).errorCode).toBe(4030000)
   })
 
+  it('omits retryAfter when the header is not a number', async () => {
+    const error = { errorCode: 4290000, errorMessage: 'Rate limit exceeded.' }
+    const headers = { 'Retry-After': 'Wed, 21 Oct 2026 07:28:00 GMT' }
+    fetchMock.mockResolvedValue(jsonResponse(error, 429, headers))
+
+    const result = await makeService()
+      .getTransactionInfo('123')
+      .catch(e => e)
+    expect(result).toBeInstanceOf(ServerAPIError)
+    expect(result.retryAfter).toBeUndefined()
+  })
+
+  it('reports success when the connection drops after a 200 response', async () => {
+    const body = new ReadableStream({ start: controller => controller.error(new Error('reset')) })
+    fetchMock.mockResolvedValue(new Response(body, { status: 200 }))
+
+    await expect(makeService().finishTransaction('123')).resolves.toBeUndefined()
+  })
+
   it('exposes rate limit information on 429', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({ errorCode: 4290000, errorMessage: 'Rate limit exceeded.' }, 429, {
-        'Retry-After': '60',
+        'Retry-After': '1798761600000',
       }),
     )
 
@@ -195,6 +214,6 @@ describe('Service', () => {
 
     expect(error).toBeInstanceOf(ServerAPIError)
     expect((error as ServerAPIError).isRateLimitExceeded).toBe(true)
-    expect((error as ServerAPIError).retryAfter).toBe(60)
+    expect((error as ServerAPIError).retryAfter).toBe(1798761600000)
   })
 })

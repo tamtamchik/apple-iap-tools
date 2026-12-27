@@ -1,4 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto'
+import { runInNewContext } from 'node:vm'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -91,6 +92,26 @@ describe('Apple endpoints', () => {
     const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)
     await expect(new API(...credentials).lookUpOrderId('order')).rejects.toThrow('production')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('uploads image bytes from another realm', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(null))
+    vi.stubGlobal('fetch', fetch)
+    const image = runInNewContext('new Uint8Array([137, 80])')
+    await new Retention(...credentials).uploadImage('image', image)
+    const [, init] = fetch.mock.calls[0]
+    expect(init.headers['Content-Type']).toBe('image/png')
+    expect([...init.body]).toEqual([137, 80])
+  })
+
+  it('rejects image data that is not a byte array', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    const image = new ArrayBuffer(2) as unknown as Uint8Array
+    await expect(new Retention(...credentials).uploadImage('image', image)).rejects.toThrow(
+      TypeError,
+    )
     expect(fetch).not.toHaveBeenCalled()
   })
 

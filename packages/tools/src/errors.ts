@@ -29,6 +29,11 @@ export class ServerAPIError extends Error {
   isRetryable: boolean
   isRateLimitExceeded: boolean
 
+  /**
+   * The UNIX time, in milliseconds, when you can send the next request.
+   *
+   * @link https://developer.apple.com/documentation/appstoreserverapi/identifying-rate-limits
+   */
   retryAfter?: number
 
   constructor(status: number, error: ServerAPIErrorResponse, headers: Headers, message?: string) {
@@ -43,8 +48,7 @@ export class ServerAPIError extends Error {
     this.isRateLimitExceeded = status === 429 || error.errorCode === 4290000
 
     // https://developer.apple.com/documentation/appstoreserverapi/identifying-rate-limits
-    if (this.isRateLimitExceeded && headers.has('Retry-After')) {
-      this.retryAfter = Number(headers.get('Retry-After'))
-    }
+    const retryAfter = Number(headers.get('Retry-After'))
+    if (this.isRateLimitExceeded && retryAfter) this.retryAfter = retryAfter
   }
 }

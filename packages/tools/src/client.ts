@@ -89,13 +89,14 @@ export abstract class AppleClient {
     data?: unknown,
     response: 'json' | 'empty' = 'json',
   ): Promise<T> {
-    const binary = data instanceof Uint8Array
+    const binary = ArrayBuffer.isView(data)
     const headers = await this.getHeaders(binary ? 'image/png' : 'application/json')
-    const body = binary ? new Uint8Array(data) : JSON.stringify(data)
+    const body = binary ? (data as Uint8Array<ArrayBuffer>) : JSON.stringify(data)
     const result = await fetch(this.endpoint + path, { method, body, headers })
     if (result.ok) {
       if (response === 'empty') {
-        await result.body?.cancel()
+        // Apple accepted the request. A connection error here does not change the result.
+        await result.body?.cancel().catch(() => undefined)
         return undefined as T
       }
       return (await result.json()) as T
