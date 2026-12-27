@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const npm = (cwd, ...args) =>
@@ -94,9 +103,8 @@ function checkPackages(dir) {
   console.log('Verified ESM and CommonJS declarations')
 }
 
-const parent = resolve('node_modules/.cache')
-mkdirSync(parent, { recursive: true })
-const dir = mkdtempSync(join(parent, 'package-check-'))
+// Keep the consumers outside the workspace. Otherwise Node finds undeclared dependencies in its node_modules.
+const dir = mkdtempSync(join(realpathSync(tmpdir()), 'package-check-'))
 try {
   checkPackages(dir)
 } finally {
