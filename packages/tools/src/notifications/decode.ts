@@ -1,5 +1,6 @@
-import { verifySignedPayload } from '@tamtamchik/app-store-server-core'
 import type { Body } from '@tamtamchik/app-store-server-types'
+
+import { verifySignedPayload } from '../jws'
 
 const isDataNotificationBody = (
   body: Body.responseBodyV2Decoded,

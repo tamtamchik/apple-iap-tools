@@ -21,7 +21,8 @@ export * from './transactionReason'
  * The UNIX time, in milliseconds, that the App Store signed the JSON Web Signature data.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/signeddate
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.1+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/signeddate
+ * @link https://developer.apple.com/documentation/retentionmessaging/signeddate
  */
 export type signedDate = number

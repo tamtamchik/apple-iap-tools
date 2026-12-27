@@ -4,8 +4,9 @@ import type { status } from './status'
  * The server environment, either sandbox or production.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/environment
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.1+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/environment
+ * @link https://developer.apple.com/documentation/retentionmessaging/environment
  */
 export type environment = 'Sandbox' | 'Production'
 

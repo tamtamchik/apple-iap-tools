@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { CertificateVerificationError } from '@tamtamchik/app-store-server-core'
-
+import { CertificateVerificationError } from '../packages/tools/src/jws'
 import {
   decode,
   isAppDataNotification,
@@ -9,7 +8,7 @@ import {
   isExternalPurchaseTokenNotification,
   isSummaryNotification,
   isUnclaimInfoNotification,
-} from '../packages/notifications/src/decode'
+} from '../packages/tools/src/notifications/decode'
 import { createTestCertChain, type TestCertChain } from './certChain'
 
 const base = {

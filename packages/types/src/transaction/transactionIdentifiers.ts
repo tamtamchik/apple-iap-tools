@@ -5,8 +5,9 @@
  * renews a subscription.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/originaltransactionid
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/originaltransactionid
+ * @link https://developer.apple.com/documentation/retentionmessaging/originaltransactionid
  */
 export type originalTransactionId = string
 

@@ -22,7 +22,7 @@ function checkPackages(dir) {
   )
   const files = Object.fromEntries(archives.map(a => [a.name, `file:./${a.filename}`]))
   const modules = Object.fromEntries(archives.map(a => [a.name, a]))
-  const packages = ['types', 'core', 'notifications', 'api', 'retention', 'tools', 'compat']
+  const packages = ['types', 'tools', 'compat']
   const manifest = name => JSON.parse(readFileSync(`packages/${name}/package.json`, 'utf8'))
   const byName = Object.fromEntries(packages.map(name => [name, manifest(name)]))
 

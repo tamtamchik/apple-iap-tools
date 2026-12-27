@@ -170,7 +170,7 @@ describe('Apple schema coverage', () => {
 
 describe('Apple references', () => {
   const versions = new Map<string, Set<string>>()
-  for (const dir of ['api', 'notifications', 'retention', 'types']) {
+  for (const dir of ['tools', 'types']) {
     const source = join('packages', dir, 'src')
     for (const file of readdirSync(source, { recursive: true, encoding: 'utf8' })) {
       if (!file.endsWith('.ts')) continue

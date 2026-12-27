@@ -1,6 +1,6 @@
 # Prepare a release
 
-The private workspace contains seven npm packages. The package metadata uses the planned GitHub name `tamtamchik/app-store-server-tools`. These steps require a separate release decision.
+The private workspace contains three npm packages. The package metadata uses the planned GitHub name `tamtamchik/app-store-server-tools`. These steps require a separate release decision.
 
 ## Prepare the repository
 
@@ -19,8 +19,8 @@ The private workspace contains seven npm packages. The package metadata uses the
 3. Update the lockfile with `npm install --package-lock-only --ignore-scripts`.
 4. Run `npm ci`.
 5. Run `npm run check:apple`. Review changes to Apple fields, values, methods and release dates.
-6. Run `npm run lint` and `npm run check:types`. The second command also builds the packages.
-7. Run `npm run coverage` and `npm run test:packages`. Check the test results and both module formats.
+6. Run `npm run lint`, `npm run build` and `npm run typecheck`.
+7. Run `npm run test:coverage` and `npm run test:packages`. Check the test results and both module formats.
 8. Run `npm run docs` and inspect the generated reference.
 9. Review the file list from `npm pack --workspaces --dry-run --ignore-scripts`.
 
@@ -37,10 +37,8 @@ Publish only the selected workspace. Use a prerelease tag such as `beta` for pre
 | Order | Workspace | Local dependencies |
 | --- | --- | --- |
 | 1 | `packages/types` | None |
-| 2 | `packages/core` | None |
-| 3 | `packages/api`, `packages/notifications`, `packages/retention` | Core and types |
-| 4 | `packages/tools` | Core, types and all three services |
-| 5 | `packages/compat` | Tools |
+| 2 | `packages/tools` | Types |
+| 3 | `packages/compat` | Tools |
 
 Keep the previous `latest` tag on `@tamtamchik/apple-iap-tools` until the compatibility package passes the migration checks. The version 2 client requires Node.js 22.10 or later. A published version does not change packages that users already installed.
 

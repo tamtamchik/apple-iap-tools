@@ -33,19 +33,18 @@
     }
   },
   "json": {
-    "formatter": { "trailingCommas": "none" }
+    "formatter": {
+      "trailingCommas": "none"
+    }
   },
   "linter": {
     "rules": {
       "preset": "recommended",
       "complexity": {
-        "noBannedTypes": "error",
         "noUselessThisAlias": "error",
         "noUselessTypeConstraint": "error"
       },
       "correctness": {
-        "noUnusedFunctionParameters": "error",
-        "noUnusedImports": "error",
         "noUnusedVariables": {
           "level": "error",
           "options": {
@@ -64,29 +63,26 @@
         "useAsConstAssertion": "error",
         "useConsistentArrayType": {
           "level": "error",
-          "options": { "syntax": "shorthand" }
-        },
-        "useExportType": "error",
-        "useImportType": "error"
+          "options": {
+            "syntax": "shorthand"
+          }
+        }
       },
       "suspicious": {
-        "noDuplicateEnumValues": "error",
-        "noEmptyInterface": "error",
-        "noExplicitAny": "error",
-        "noExtraNonNullAssertion": "error",
-        "noMisleadingInstantiator": "error",
-        "noNonNullAssertedOptionalChain": "error",
-        "noTsIgnore": "off",
-        "noUnsafeDeclarationMerging": "error",
-        "noUnusedExpressions": "error",
-        "useNamespaceKeyword": "error"
+        "noUnusedExpressions": "error"
       }
     }
   },
   "overrides": [
     {
       "includes": ["packages/compat/index.js"],
-      "linter": { "rules": { "style": { "noCommonJs": "off" } } }
+      "linter": {
+        "rules": {
+          "style": {
+            "noCommonJs": "off"
+          }
+        }
+      }
     }
   ],
   "assist": {

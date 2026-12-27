@@ -4,8 +4,9 @@ import type { storefrontCountryCode } from './summary'
  * The numeric App Store identifier of the app.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/appappleid
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/appappleid
+ * @link https://developer.apple.com/documentation/retentionmessaging/appappleid
  */
 export type appAppleId = number
 
@@ -46,8 +47,9 @@ export type notificationUUID = string
  * A UUID that identifies this request.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/requestidentifier
- * @version 2.7+ (Notifications), 1.1+ (Server API)
+ * @version 2.7+ (Notifications), 1.1+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/requestidentifier
+ * @link https://developer.apple.com/documentation/retentionmessaging/requestidentifier
  */
 export type requestIdentifier = string
 
@@ -55,8 +57,9 @@ export type requestIdentifier = string
  * The compact JWS from Apple. Verify its signature before you use the payload.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/signedpayload
- * @version 2.0+ (Notifications), 1.5+ (Server API)
+ * @version 2.0+ (Notifications), 1.5+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/signedpayload
+ * @link https://developer.apple.com/documentation/retentionmessaging/signedpayload
  */
 export type signedPayload = string
 
@@ -106,8 +109,9 @@ export type version = string
  * The signature algorithm in the JWS header.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/alg
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/alg
+ * @link https://developer.apple.com/documentation/retentionmessaging/alg
  */
 export type alg = string
 
@@ -115,8 +119,9 @@ export type alg = string
  * The Base64 certificate chain, with the signing certificate first.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/x5c
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/x5c
+ * @link https://developer.apple.com/documentation/retentionmessaging/x5c
  */
 export type x5c = string[]
 
@@ -124,8 +129,9 @@ export type x5c = string[]
  * The algorithm and certificate chain in the JWS header.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/jwsdecodedheader
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/jwsdecodedheader
+ * @link https://developer.apple.com/documentation/retentionmessaging/jwsdecodedheader
  */
 export interface JWSDecodedHeader {
   alg?: alg

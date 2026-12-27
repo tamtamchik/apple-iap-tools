@@ -11,8 +11,9 @@ export type bundleId = string
  * The product identifier of the in-app purchase.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/productid
- * @version 2.0+ (Notifications), 1.0+ (Server API)
+ * @version 2.0+ (Notifications), 1.0+ (Server API), 1.0+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/productid
+ * @link https://developer.apple.com/documentation/retentionmessaging/productid
  */
 export type productId = string
 

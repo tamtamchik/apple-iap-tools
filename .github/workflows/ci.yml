@@ -35,7 +35,7 @@ jobs:
         run: npm run typecheck
 
       - name: Run tests with 100% coverage
-        run: npm run coverage
+        run: npm run test:coverage
 
       - name: Verify package archives and type declarations
         run: npm run test:packages

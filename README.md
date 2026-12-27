@@ -10,10 +10,6 @@ All packages use the `@tamtamchik` scope. The clients require Node.js 22.10 or l
 | --- | --- |
 | [app-store-server-tools](packages/tools/README.md) | Import all three services, the shared types and the legacy helpers. |
 | [app-store-server-types](packages/types/README.md) | Use TypeScript declarations and enums without runtime dependencies. |
-| [app-store-server-api](packages/api/README.md) | Manage purchases, subscriptions, notification history, groups and seats. |
-| [app-store-server-notifications](packages/notifications/README.md) | Verify a V2 notification and its nested JWS values. |
-| [app-store-retention-messaging](packages/retention/README.md) | Configure messages and verify real-time requests. |
-| [app-store-server-core](packages/core/README.md) | Share JWT authorization, JWS verification and HTTP errors. |
 | [apple-iap-tools](packages/compat/README.md) | Keep the old import path. This package re-exports `app-store-server-tools`. |
 
 These are local workspace packages. A checkout does not change packages that npm already distributes.
@@ -26,7 +22,7 @@ GitHub Actions runs these checks on every push and pull request. To run the same
 2. Run `npm run lint` to check the code with Biome.
 3. Run `npm run build` to build the ESM and CommonJS packages.
 4. Run `npm run typecheck` to check the TypeScript sources, tests and configuration files.
-5. Run `npm run coverage` to run the tests and check coverage.
+5. Run `npm run test:coverage` to run the tests and check coverage.
 6. Run `npm run test:packages` to verify both module formats and their declarations in separate test projects.
 
 The package check downloads external dependencies from npm if they are missing from your cache. It does not publish packages.
@@ -34,7 +30,7 @@ The package check downloads external dependencies from npm if they are missing f
 Vitest requires 100% coverage of lines, branches, functions and statements in each TypeScript file under `packages/*/src`.
 The archive check also tests the compatibility package. The checks require no Apple credentials.
 
-For a separate test run, use `npm test` or `npm run test:coverage`. The latter also creates `coverage/index.html`.
+For a separate test run, use `npm test`. The coverage run also creates `coverage/index.html`.
 Run `npm run docs` to build the API reference in `docs/index.html`.
 
 ## Format and check changes
@@ -42,7 +38,6 @@ Run `npm run docs` to build the API reference in `docs/index.html`.
 Biome checks the code, formatting and import order.
 
 - Run `npm run lint` to check all three without edits. Warnings and errors fail the check.
-- Run `npm run format:check` to check only formatting and import order.
 - Run `npm run format` to format files, sort imports and apply safe fixes.
 
 Keep imports with side effects in their original order. Biome groups the other imports by source.
@@ -65,7 +60,7 @@ Each package exports both formats from the same package name. Node.js selects th
 | ES modules (`import`) | `index.mjs` | `index.d.mts` |
 | CommonJS (`require`) | `index.js` | `index.d.ts` |
 
-`npm run check:packages` checks both entry points in each archive. It also checks TypeScript consumers with `.mts` and `.cts` files.
+`npm run test:packages` checks both entry points in each archive. It also checks TypeScript consumers with `.mts` and `.cts` files. Run `npm run build` first.
 
 ## Move a webhook from V1 to V2
 

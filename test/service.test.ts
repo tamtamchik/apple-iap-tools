@@ -2,9 +2,8 @@ import { generateKeyPairSync } from 'node:crypto'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { InvalidAuthorizationError, ServerAPIError } from '@tamtamchik/app-store-server-core'
-
-import { Service, ServiceEnvironment } from '../packages/api/src'
+import { Service, ServiceEnvironment } from '../packages/tools/src/api'
+import { InvalidAuthorizationError, ServerAPIError } from '../packages/tools/src/errors'
 
 const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
 const privateKeyPem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()

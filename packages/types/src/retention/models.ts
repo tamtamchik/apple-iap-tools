@@ -1,3 +1,10 @@
+import type { environment } from '../body/data'
+import type { appAppleId, requestIdentifier, signedPayload } from '../body/metadata'
+import type { signedDate } from '../transaction'
+import type { productId } from '../transaction/appAndProductInformation'
+import type { billingPlanType } from '../transaction/commitment'
+import type { originalTransactionId } from '../transaction/transactionIdentifiers'
+
 /**
  * Base64 data for an Advanced Commerce offer or plan change.
  *
@@ -18,14 +25,6 @@ export interface advancedCommerceInfo {
 }
 
 /**
- * The signature algorithm in the JWS header.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/alg
- * @version 1.0+
- */
-export type alg = string
-
-/**
  * An alternative subscription plan for the customer.
  *
  * @link https://developer.apple.com/documentation/retentionmessaging/alternateproduct
@@ -44,25 +43,6 @@ export interface alternateProduct {
  * @version 1.0+
  */
 export type altText = string
-
-/**
- * The numeric App Store identifier of the app.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/appappleid
- * @version 1.0+
- */
-export type appAppleId = number
-
-/**
- * How the customer pays for a subscription commitment.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/billingplantype
- * @version 1.5+
- */
-export enum billingPlanType {
-  BILLED_UPFRONT = 'BILLED_UPFRONT',
-  MONTHLY = 'MONTHLY',
-}
 
 /**
  * The message body can contain up to 144 characters.
@@ -127,14 +107,6 @@ export interface DefaultConfigurationRequest {
 export interface DefaultConfigurationResponse {
   messageIdentifier: messageIdentifier
 }
-
-/**
- * The App Store environment that sent the data.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/environment
- * @version 1.1+
- */
-export type environment = 'Sandbox' | 'Production'
 
 /**
  * The number of failures for each error key.
@@ -239,17 +211,6 @@ export enum imageState {
 }
 
 /**
- * The algorithm and certificate chain in the JWS header.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/jwsdecodedheader
- * @version 1.0+
- */
-export interface JWSDecodedHeader {
-  alg?: alg
-  x5c?: x5c
-}
-
-/**
  * The language and region for the message.
  *
  * @link https://developer.apple.com/documentation/retentionmessaging/locale
@@ -286,14 +247,6 @@ export enum messageState {
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
 }
-
-/**
- * The original transaction for the subscription.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/originaltransactionid
- * @version 1.0+
- */
-export type originalTransactionId = string
 
 /**
  * The test duration, request counts and thresholds that determine the result.
@@ -374,14 +327,6 @@ export enum PerformanceTestStatus {
   PASS = 'PASS',
   FAIL = 'FAIL',
 }
-
-/**
- * The subscription product identifier from App Store Connect.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/productid
- * @version 1.0+
- */
-export type productId = string
 
 /**
  * Select one signature format for the promotional offer.
@@ -503,14 +448,6 @@ export interface RealtimeUrlResponse {
 export type requestId = string
 
 /**
- * A UUID that identifies this request.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/requestidentifier
- * @version 1.0+
- */
-export type requestIdentifier = string
-
-/**
  * The result of one attempt to contact your server.
  *
  * @link https://developer.apple.com/documentation/retentionmessaging/sendattemptresult
@@ -529,22 +466,6 @@ export enum sendAttemptResult {
   UNSUCCESSFUL_HTTP_RESPONSE_CODE = 'UNSUCCESSFUL_HTTP_RESPONSE_CODE',
   UNSUPPORTED_CHARSET = 'UNSUPPORTED_CHARSET',
 }
-
-/**
- * The time Apple signed the data, in milliseconds since the Unix epoch.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/signeddate
- * @version 1.1+
- */
-export type signedDate = number
-
-/**
- * The compact JWS from Apple. Verify its signature before you use the payload.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/signedpayload
- * @version 1.0+
- */
-export type signedPayload = string
 
 /**
  * The image to display with the message and its text description.
@@ -571,11 +492,3 @@ export interface UploadMessageRequestBody {
   bulletPoints?: BulletPoint[]
   headerPosition?: headerPosition
 }
-
-/**
- * The Base64 certificate chain, with the signing certificate first.
- *
- * @link https://developer.apple.com/documentation/retentionmessaging/x5c
- * @version 1.0+
- */
-export type x5c = string[]

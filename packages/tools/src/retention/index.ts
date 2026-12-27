@@ -1,19 +1,11 @@
-/**
- * Configure messages and verify real-time requests.
- *
- * @module Retention Messaging
- */
-
-import { verifySignedPayload } from '@tamtamchik/app-store-server-core'
 import type { RetentionMessaging } from '@tamtamchik/app-store-server-types'
 
-export {
-  InvalidAuthorizationError,
-  ServerAPIError,
-  ServiceEnvironment,
-} from '@tamtamchik/app-store-server-core'
 export { RetentionMessaging as Models } from '@tamtamchik/app-store-server-types'
 
+import { verifySignedPayload } from '../jws'
+
+export { ServiceEnvironment } from '../client'
+export { InvalidAuthorizationError, ServerAPIError } from '../errors'
 export { Service } from './Service'
 
 /**

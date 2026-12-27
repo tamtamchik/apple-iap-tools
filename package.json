@@ -28,23 +28,18 @@
   },
   "scripts": {
     "build:types": "npm run build --workspace packages/types",
-    "build": "npm run build:services && npm run build --workspace packages/tools",
-    "dev": "npm run build:services && npm run build --workspace packages/tools -- --watch",
+    "build": "npm run build:types && npm run build --workspace packages/tools",
+    "dev": "npm run build:types && npm run build --workspace packages/tools -- --watch",
     "lint": "biome check --error-on-warnings",
-    "pretest": "npm run build:services",
+    "format": "biome check --write",
+    "pretest": "npm run build:types",
     "test": "vitest run",
-    "coverage": "vitest run --coverage",
-    "test:coverage": "npm run build:services && npm run coverage",
+    "test:coverage": "npm test -- --coverage",
+    "test:packages": "node scripts/check-packages.mjs",
     "check:apple": "node scripts/check-apple.mjs",
     "typecheck": "tsc --noEmit",
-    "check:types": "npm run build && npm run typecheck",
     "docs": "npm run build && typedoc",
-    "docs:serve": "npx http-server docs",
-    "build:services": "npm run build --workspace packages/types --workspace packages/core --workspace packages/api --workspace packages/notifications --workspace packages/retention",
-    "check:packages": "npm run build && npm run test:packages",
-    "test:packages": "node scripts/check-packages.mjs",
-    "format": "biome check --write",
-    "format:check": "biome check --linter-enabled=false"
+    "docs:serve": "npx http-server docs"
   },
   "type": "module"
 }

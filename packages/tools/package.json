@@ -25,11 +25,10 @@
     "StoreKit"
   ],
   "dependencies": {
-    "@tamtamchik/app-store-server-core": "1.0.0",
-    "@tamtamchik/app-store-server-api": "1.0.0",
-    "@tamtamchik/app-store-server-notifications": "1.0.0",
-    "@tamtamchik/app-store-retention-messaging": "1.0.0",
-    "@tamtamchik/app-store-server-types": "1.0.0"
+    "@peculiar/x509": "^2.0.0",
+    "@tamtamchik/app-store-server-types": "1.0.0",
+    "jose": "^6.2.3",
+    "reflect-metadata": "^0.2.2"
   },
   "exports": {
     ".": {

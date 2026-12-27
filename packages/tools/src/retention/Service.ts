@@ -1,10 +1,6 @@
-import {
-  AppleClient,
-  buildQuery,
-  pathSegment,
-  ServiceEnvironment,
-} from '@tamtamchik/app-store-server-core'
 import type { RetentionMessaging } from '@tamtamchik/app-store-server-types'
+
+import { AppleClient, buildQuery, pathSegment, ServiceEnvironment } from '../client'
 
 export class Service extends AppleClient {
   /**

@@ -1,13 +1,23 @@
-import type { price, renewalPrice } from './priceAndCurrency'
-import type { autoRenewProductId, autoRenewStatus } from './subscriptionRenewalAndExpiration'
+import type {
+  billingPeriodNumber,
+  commitmentAutoRenewProductId,
+  commitmentAutoRenewStatus,
+  commitmentExpiresDate,
+  commitmentPrice,
+  commitmentRenewalBillingPlanType,
+  commitmentRenewalDate,
+  commitmentRenewalPrice,
+  totalBillingPeriods,
+} from './commitmentFields'
 
 /**
  * The billing plan type for a subscription with a commitment, such as a monthly
  * subscription with a 12-month commitment.
  *
  * @link https://developer.apple.com/documentation/appstoreservernotifications/billingplantype
- * @version 2.21+ (Notifications), 1.21+ (Server API)
+ * @version 2.21+ (Notifications), 1.21+ (Server API), 1.5+ (Retention Messaging)
  * @link https://developer.apple.com/documentation/appstoreserverapi/billingplantype
+ * @link https://developer.apple.com/documentation/retentionmessaging/billingplantype
  */
 export enum billingPlanType {
   /**
@@ -29,25 +39,10 @@ export enum billingPlanType {
  * @link https://developer.apple.com/documentation/appstoreserverapi/transactioncommitmentinfo
  */
 export interface transactionCommitmentInfo {
-  /**
-   * The number of the current billing period within the commitment, from 1 to {@link totalBillingPeriods}.
-   */
-  billingPeriodNumber?: number
-
-  /**
-   * The UNIX time, in milliseconds, when the commitment expires.
-   */
-  commitmentExpiresDate?: number
-
-  /**
-   * The price, in milliunits, of the commitment.
-   */
-  commitmentPrice?: price
-
-  /**
-   * The total number of billing periods in the commitment.
-   */
-  totalBillingPeriods?: number
+  billingPeriodNumber?: billingPeriodNumber
+  commitmentExpiresDate?: commitmentExpiresDate
+  commitmentPrice?: commitmentPrice
+  totalBillingPeriods?: totalBillingPeriods
 }
 
 /**
@@ -58,28 +53,9 @@ export interface transactionCommitmentInfo {
  * @link https://developer.apple.com/documentation/appstoreserverapi/renewalcommitmentinfo
  */
 export interface renewalCommitmentInfo {
-  /**
-   * The product identifier of the subscription that renews with a commitment at the next billing period.
-   */
-  commitmentAutoRenewProductId?: autoRenewProductId
-
-  /**
-   * The renewal status of the commitment: 0 is off, 1 is on.
-   */
-  commitmentAutoRenewStatus?: autoRenewStatus
-
-  /**
-   * The billing plan type of the commitment renewal.
-   */
-  commitmentRenewalBillingPlanType?: billingPlanType
-
-  /**
-   * The UNIX time, in milliseconds, when the commitment renews.
-   */
-  commitmentRenewalDate?: number
-
-  /**
-   * The renewal price, in milliunits, of the commitment.
-   */
-  commitmentRenewalPrice?: renewalPrice
+  commitmentAutoRenewProductId?: commitmentAutoRenewProductId
+  commitmentAutoRenewStatus?: commitmentAutoRenewStatus
+  commitmentRenewalBillingPlanType?: commitmentRenewalBillingPlanType
+  commitmentRenewalDate?: commitmentRenewalDate
+  commitmentRenewalPrice?: commitmentRenewalPrice
 }

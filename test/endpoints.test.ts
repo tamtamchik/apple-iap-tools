@@ -2,9 +2,8 @@ import { generateKeyPairSync } from 'node:crypto'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { Service as Retention, ServiceEnvironment } from '@tamtamchik/app-store-retention-messaging'
-import { Service as API } from '@tamtamchik/app-store-server-api'
-
+import { Service as API, ServiceEnvironment } from '../packages/tools/src/api'
+import { Service as Retention } from '../packages/tools/src/retention'
 import api from './schemas/appstoreserverapi.json'
 import retention from './schemas/retentionmessaging.json'
 

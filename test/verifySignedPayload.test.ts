@@ -3,8 +3,8 @@ import { X509Certificate } from 'node:crypto'
 import * as jose from 'jose'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { CertificateVerificationError } from '../packages/core/src/jws/errors'
-import { verifySignedPayload } from '../packages/core/src/jws/verifySignedPayload'
+import { CertificateVerificationError } from '../packages/tools/src/jws/errors'
+import { verifySignedPayload } from '../packages/tools/src/jws/verifySignedPayload'
 import { createTestCertChain, signWithChain, type TestCertChain } from './certChain'
 
 describe('verifySignedPayload', () => {

@@ -1,8 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { decode, type Models } from '@tamtamchik/app-store-retention-messaging'
-import { CertificateVerificationError } from '@tamtamchik/app-store-server-core'
-
+import { CertificateVerificationError } from '../packages/tools/src/jws'
+import { decode, type Models } from '../packages/tools/src/retention'
 import { createTestCertChain, type TestCertChain } from './certChain'
 
 describe('retention messaging', () => {
