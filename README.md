@@ -133,7 +133,7 @@ app.post('/apple/notifications', async (req, res) => {
 })
 ```
 
-All fields of the decoded transaction and renewal payloads are optional. Check each field before you use it.
+Apple marks the fields in its payloads and API responses as optional, so the types do too. Check each field before you use it.
 
 The first example handles production purchase events only. Use the guard for each payload you process.
 
@@ -155,7 +155,7 @@ import type { Body } from '@tamtamchik/app-store-server-types'
 
 const service = new ServerAPI.Service(privateKey, keyId, issuerId, bundleId)
 const page = await service.getTransactionHistory(transactionId, { sort: 'ASCENDING' })
-for (const token of page.signedTransactions) {
+for (const token of page.signedTransactions ?? []) {
   const transaction = await verifySignedPayload<Body.jwsTransactionDecodedPayload>(token)
   console.log(transaction.productId)
 }

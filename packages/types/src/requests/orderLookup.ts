@@ -27,7 +27,7 @@ export interface OrderLookupResponse {
   /**
    * The status that indicates whether the order ID is valid.
    */
-  status: OrderLookupStatus
+  status?: OrderLookupStatus
 
   /**
    * An array of in-app purchase transactions that are part of the order, signed by the App Store,

@@ -24,9 +24,9 @@ export interface summary {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/requestidentifier
    * @version 2.7+
    */
-  requestIdentifier: string
+  requestIdentifier?: string
 
-  environment: environment
+  environment?: environment
 
   /**
    * The unique identifier of the app that the notification applies to.
@@ -44,7 +44,7 @@ export interface summary {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/bundleid
    * @version 2.7+
    */
-  bundleId: string
+  bundleId?: string
 
   /**
    * The product identifier of the auto-renewable subscription that the subscription-renewal-date extension applies to.
@@ -52,7 +52,7 @@ export interface summary {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/productid
    * @version 2.7+
    */
-  productId: string
+  productId?: string
 
   /**
    * A list of country codes that limits the App Store’s attempt to apply the subscription-renewal-date extension.
@@ -69,7 +69,7 @@ export interface summary {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/failedcount
    * @version 2.7+
    */
-  failedCount: number
+  failedCount?: number
 
   /**
    * The final count of subscriptions that successfully receive a subscription-renewal-date extension.
@@ -77,5 +77,5 @@ export interface summary {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/succeededcount
    * @version 2.7+
    */
-  succeededCount: number
+  succeededCount?: number
 }

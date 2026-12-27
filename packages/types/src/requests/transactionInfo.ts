@@ -11,5 +11,5 @@ export interface TransactionInfoResponse {
    *
    * @link https://developer.apple.com/documentation/appstoreserverapi/jwstransaction
    */
-  signedTransactionInfo: string
+  signedTransactionInfo?: string
 }

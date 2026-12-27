@@ -16,7 +16,7 @@ import type { unclaimInfo } from './unclaimInfo'
  * @version 2.0+
  */
 interface responseBodyV2DecodedGeneric {
-  notificationType: notificationType
+  notificationType?: notificationType
 
   subtype?: subtype
 
@@ -26,7 +26,7 @@ interface responseBodyV2DecodedGeneric {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/version
    * @version 2.5+
    */
-  version: string
+  version?: string
 
   /**
    * The UNIX time, in milliseconds, that the App Store signed the JSON Web Signature data.
@@ -34,7 +34,7 @@ interface responseBodyV2DecodedGeneric {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/signeddate
    * @version 2.0+
    */
-  signedDate: number
+  signedDate?: number
 
   /**
    * A unique identifier for the notification.
@@ -42,7 +42,7 @@ interface responseBodyV2DecodedGeneric {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/notificationuuid
    * @version 2.0+
    */
-  notificationUUID: string
+  notificationUUID?: string
 }
 
 export interface responseBodyV2DecodedData extends responseBodyV2DecodedGeneric {
@@ -84,7 +84,7 @@ export interface responseBodyV2DecodedAppData extends responseBodyV2DecodedGener
  * @version 2.23+
  */
 export interface responseBodyV2DecodedUnclaimInfo extends responseBodyV2DecodedGeneric {
-  notificationType: notificationType.UNCLAIM_SEATS
+  notificationType?: notificationType.UNCLAIM_SEATS
   data?: never
   summary?: never
   appData?: never

@@ -9,7 +9,7 @@ export interface SendTestNotificationResponse {
    * The token you use to query the status of the test notification with
    * the Get Test Notification Status endpoint.
    */
-  testNotificationToken: string
+  testNotificationToken?: string
 }
 
 /**
@@ -46,12 +46,12 @@ export interface SendAttemptItem {
   /**
    * The UNIX time, in milliseconds, that the App Store server attempted to send the notification.
    */
-  attemptDate: number
+  attemptDate?: number
 
   /**
    * The success or error information the App Store server recorded for the send attempt.
    */
-  sendAttemptResult: SendAttemptResult
+  sendAttemptResult?: SendAttemptResult
 }
 
 /**
@@ -66,10 +66,10 @@ export interface CheckTestNotificationResponse {
   firstSendAttemptResult?: string
 
   /** Apple records up to six attempts to deliver a test notification. */
-  sendAttempts: SendAttemptItem[]
+  sendAttempts?: SendAttemptItem[]
 
   /**
    * The signed payload of the TEST notification, in JSON Web Signature (JWS) format.
    */
-  signedPayload: string
+  signedPayload?: string
 }

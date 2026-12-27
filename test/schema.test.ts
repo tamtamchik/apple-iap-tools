@@ -53,6 +53,15 @@ const aliases: Record<string, string> = {
   sendAttemptResult: 'SendAttemptResult',
 }
 
+// Your code supplies these objects, so the types require fields that Apple marks as optional.
+const inputs = new Set([
+  'responseBodyV2',
+  'RealtimeRequestBody',
+  'message',
+  'advancedCommerceInfo',
+  'promotionalOffer',
+])
+
 function literals(type: ts.Type): string[] {
   if (type.isUnion()) return type.types.flatMap(literals)
   if (type.isStringLiteral() || type.isNumberLiteral()) return [String(type.value)]
@@ -127,7 +136,9 @@ function checkSchema(
       const field = type.getProperty(name)
       const label = `${title}.${name}`
       assert.isDefined(field, label)
-      if (!key.endsWith('?')) expect(field.flags & ts.SymbolFlags.Optional, label).toBe(0)
+      const optional = (field.flags & ts.SymbolFlags.Optional) !== 0
+      if (!inputs.has(title)) expect(optional, label).toBe(key.endsWith('?'))
+      else if (!key.endsWith('?')) expect(optional, label).toBe(false)
       const fieldType = checker.getNonNullableType(checker.getTypeOfSymbol(field))
       checkType(label, fieldType, spec, symbols)
     }

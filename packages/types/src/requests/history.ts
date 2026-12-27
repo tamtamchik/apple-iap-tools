@@ -97,7 +97,7 @@ export interface HistoryResponse {
    * @link https://developer.apple.com/documentation/appstoreserverapi/appappleid
    * @version 1.0+
    */
-  appAppleId: number
+  appAppleId?: number
 
   /**
    * The bundle identifier of an app.
@@ -105,7 +105,7 @@ export interface HistoryResponse {
    * @link https://developer.apple.com/documentation/appstoreserverapi/bundleid
    * @version 1.0+
    */
-  bundleId: string
+  bundleId?: string
 
   /**
    * The server environment, either sandbox or production.
@@ -116,7 +116,7 @@ export interface HistoryResponse {
    * @link https://developer.apple.com/documentation/appstoreserverapi/environment
    * @version 1.0+
    */
-  environment: 'Sandbox' | 'Production'
+  environment?: 'Sandbox' | 'Production'
 
   /**
    * A Boolean value indicating whether the App Store has more transaction data.
@@ -128,9 +128,9 @@ export interface HistoryResponse {
    * @link https://developer.apple.com/documentation/appstoreserverapi/hasmore
    * @version 1.0+
    */
-  hasMore: boolean
+  hasMore?: boolean
 
-  revision: revision
+  revision?: revision
 
   /**
    * Transaction information signed by the App Store, in JSON Web Signature (JWS) format.
@@ -150,5 +150,5 @@ export interface HistoryResponse {
    * @link https://developer.apple.com/documentation/appstoreserverapi/jwstransaction
    * @version 1.0+
    */
-  signedTransactions: string[]
+  signedTransactions?: string[]
 }

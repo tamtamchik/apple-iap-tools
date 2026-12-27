@@ -11,22 +11,22 @@ export interface LastTransactionsItem {
   /**
    * The original transaction identifier of the auto-renewable subscription.
    */
-  originalTransactionId: string
+  originalTransactionId?: string
 
   /**
    * The status of the auto-renewable subscription.
    */
-  status: status
+  status?: status
 
   /**
    * Transaction information signed by the App Store, in JSON Web Signature (JWS) format.
    */
-  signedTransactionInfo: string
+  signedTransactionInfo?: string
 
   /**
    * Subscription renewal information signed by the App Store, in JSON Web Signature (JWS) format.
    */
-  signedRenewalInfo: string
+  signedRenewalInfo?: string
 }
 
 /**
@@ -40,13 +40,13 @@ export interface SubscriptionGroupIdentifierItem {
   /**
    * The identifier of the subscription group that the subscription belongs to.
    */
-  subscriptionGroupIdentifier: string
+  subscriptionGroupIdentifier?: string
 
   /**
    * An array of the most recent App Store-signed transaction information and App Store-signed
    * renewal information for all auto-renewable subscriptions in the subscription group.
    */
-  lastTransactions: LastTransactionsItem[]
+  lastTransactions?: LastTransactionsItem[]
 }
 
 /**
@@ -61,20 +61,20 @@ export interface StatusResponse {
    * An array of information for auto-renewable subscriptions, including App Store-signed transaction
    * information and App Store-signed renewal information.
    */
-  data: SubscriptionGroupIdentifierItem[]
+  data?: SubscriptionGroupIdentifierItem[]
 
   /**
    * The server environment, sandbox or production, in which the App Store generated the response.
    */
-  environment: 'Sandbox' | 'Production'
+  environment?: 'Sandbox' | 'Production'
 
   /**
    * The unique identifier of an app in the App Store.
    */
-  appAppleId: number
+  appAppleId?: number
 
   /**
    * The bundle identifier of an app.
    */
-  bundleId: string
+  bundleId?: string
 }

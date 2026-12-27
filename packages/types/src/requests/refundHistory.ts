@@ -10,15 +10,15 @@ export interface RefundHistoryResponse {
    * A list of up to 20 JWS transactions, or an empty array if the customer hasn't received any refunds
    * in your app. The transactions are sorted in ascending order by modifiedDate.
    */
-  signedTransactions: string[]
+  signedTransactions?: string[]
 
   /**
    * A Boolean value indicating whether the App Store has more transaction data.
    */
-  hasMore: boolean
+  hasMore?: boolean
 
   /**
    * A token you use in a query to request the next set of transactions for the customer.
    */
-  revision: string
+  revision?: string
 }

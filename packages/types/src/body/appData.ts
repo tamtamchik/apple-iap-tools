@@ -26,9 +26,9 @@ export interface appData {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/bundleid
    * @version 2.19+
    */
-  bundleId: string
+  bundleId?: string
 
-  environment: environment
+  environment?: environment
 
   /**
    * App transaction information signed by the App Store, in JSON Web Signature (JWS) format.

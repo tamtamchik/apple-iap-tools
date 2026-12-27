@@ -68,7 +68,7 @@ export interface data {
    * @link https://developer.apple.com/documentation/appstoreservernotifications/bundleid
    * @version 2.0+
    */
-  bundleId: string
+  bundleId?: string
 
   /**
    * The version of the build that identifies an iteration of the bundle.
@@ -87,7 +87,7 @@ export interface data {
    */
   consumptionRequestReason?: consumptionRequestReason
 
-  environment: environment
+  environment?: environment
 
   /**
    * Subscription renewal information signed by the App Store, in JSON Web Signature (JWS) format.
