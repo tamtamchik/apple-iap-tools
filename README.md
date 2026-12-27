@@ -12,8 +12,6 @@ All packages use the `@tamtamchik` scope. The clients require Node.js 22.12 or l
 | [app-store-server-types](packages/types/README.md) | Use TypeScript declarations and enums without runtime dependencies. |
 | [apple-iap-tools](packages/compat/README.md) | Keep the old import path. This package re-exports `app-store-server-tools`. |
 
-These are local workspace packages. A checkout does not change packages that npm already distributes.
-
 ## Install
 
 ```sh
@@ -198,7 +196,11 @@ The version in a V2 notification can still be `2.0`. The reference version ident
 
 Apple can change its documentation format. Check the original page and changelog before you edit a snapshot. Use `@link` for the source and `@version` for availability. Use `@since` for a dated addition to an enum. A changelog date can differ from the availability of the parent type.
 
-See [the release checklist](RELEASING.md) for the repository rename and package order.
+## Release
+
+Publish `packages/types`, then `packages/tools`, then `packages/compat`. Use `--tag beta` for prereleases, so that `latest` stays on the stable version.
+
+The workspace overrides TypeDoc's `minimatch` dependency because version 10 has a security advisory. When you upgrade TypeDoc, check whether it still needs the override.
 
 ## License
 
